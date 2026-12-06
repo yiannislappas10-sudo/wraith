@@ -8,6 +8,7 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 from ez9_rules import build_ez9_view
+from abyss_rules import build_abyss_view
 
 from rules_view import (
     build_department_view,
@@ -65,6 +66,13 @@ async def rules(interaction: discord.Interaction):
 @bot.tree.command(name="ez", description="Open the EZ-9 rules index and choose a rule set.")
 async def ez(interaction: discord.Interaction):
     await interaction.response.send_message(view=build_ez9_view())
+
+
+@bot.tree.command(name="abyss", description="Open the ABYSS community directives.")
+async def abyss(interaction: discord.Interaction):
+    await interaction.response.send_message(
+        view=build_abyss_view(), allowed_mentions=discord.AllowedMentions.none()
+    )
 
 
 @bot.tree.command(name="general", description="Post the General Rules Components V2 panel.")
@@ -225,6 +233,7 @@ async def setup_hook():
     for view in build_persistent_department_views():
         bot.add_view(view)
     bot.add_view(build_ez9_view())
+    bot.add_view(build_abyss_view())
 
     if GUILD_IDS:
         # Sync commands to every configured guild (comma-separated GUILD_ID env var).
@@ -241,7 +250,7 @@ async def on_app_command_completion(
     interaction: discord.Interaction, command: app_commands.Command
 ):
     await send_pride_event(interaction, f"command:{command.qualified_name}")
-    if command.qualified_name in {"rules", "ez", "general", "security-rules", "research-rules", "technical-rules", "janitor-rules", "medical-rules", "paths", "power-rankings"}:
+    if command.qualified_name in {"rules", "ez", "abyss", "general", "security-rules", "research-rules", "technical-rules", "janitor-rules", "medical-rules", "paths", "power-rankings"}:
         await send_pride_event(interaction, "rules_view")
 
 
